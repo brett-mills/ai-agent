@@ -4,7 +4,7 @@ from dotenv import load_dotenv
 from google import genai
 from google.genai import types
 
-def main(user_prompt):
+def main(user_prompt, verbose=False):
     # load .env file and get the API key
     load_dotenv()
     api_key = os.environ.get("GEMINI_API_KEY")
@@ -28,12 +28,19 @@ def main(user_prompt):
 
     # show the content already!
     print(f"Response:\n{response.text}")
-    print(f"Prompt tokens: {response.usage_metadata.prompt_token_count}")
-    print(f"Response tokens: {response.usage_metadata.candidates_token_count}")
+
+    # show extra content of --verbose provided
+    if verbose:
+        print(f"User prompt: {user_prompt}")
+        print(f"Prompt tokens: {response.usage_metadata.prompt_token_count}")
+        print(f"Response tokens: {response.usage_metadata.candidates_token_count}")
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
-        print("Usage: python3 main.py <prompt to llm>")
+    if len(sys.argv) < 2 or len(sys.argv) > 3 or (len(sys.argv) == 3 and sys.argv[2] != "--verbose"):
+        print("Usage: python3 main.py \"prompt to llm\" --verbose")
         sys.exit(1)
+
     prompt = sys.argv[1]
-    main(prompt)
+    verbose = len(sys.argv) == 3
+
+    main(prompt, verbose)
