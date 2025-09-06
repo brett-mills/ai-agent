@@ -2,8 +2,9 @@ import os
 import sys
 from dotenv import load_dotenv
 from google import genai
+from google.genai import types
 
-def main(prompt):
+def main(user_prompt):
     # load .env file and get the API key
     load_dotenv()
     api_key = os.environ.get("GEMINI_API_KEY")
@@ -11,11 +12,18 @@ def main(prompt):
     # create a client using the API key
     client = genai.Client(api_key=api_key)
 
+    # this will act as our context storage - all the messages we've sent to the llm
+    # for now, it's a one-shot history but that will change later
+    # this is passed as `contents` in `generate_content`
+    messages = [
+        types.Content(role="user", parts=[types.Part(text=user_prompt)])
+    ]
+
     # ask a question
     # returns a GenerateContentResponse object
     response = client.models.generate_content(
         model='gemini-2.0-flash-001',
-        contents=prompt
+        contents=messages,
     )
 
     # show the content already!
